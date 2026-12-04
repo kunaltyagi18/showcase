@@ -49,6 +49,7 @@ export default function SelectedWork() {
   const featuredRef = useRef<HTMLAnchorElement>(null);
   const hoverTimer = useRef<number | undefined>(undefined);
   const swiped = useRef(false);
+  const loadingImages = useRef(new Set<number>());
   const nearViewport = useInView(featuredRef, { once: true, margin: "280px" });
   const [ready, setReady] = useState<number[]>([]);
   const [current, setCurrent] = useState(0);
@@ -62,20 +63,23 @@ export default function SelectedWork() {
   const prevPreview = projects[previous].image === projects[nextPreview].image ? wrapIndex(previous - 1) : previous;
   const motionDuration = reduced ? 0 : .9;
 
+  function preloadImage(index: number) {
+    if (ready.includes(index) || loadingImages.current.has(index)) return;
+    loadingImages.current.add(index);
+    const asset = new Image();
+    asset.src = projects[index].image;
+    void asset.decode().catch(() => undefined).then(() => {
+      loadingImages.current.delete(index);
+      setReady((loaded) => loaded.includes(index) ? loaded : [...loaded, index]);
+    });
+  }
+
   useEffect(() => {
     if (!nearViewport) return;
-    let cancelled = false;
-
-    projects.forEach(({ image }, index) => {
-      const asset = new Image();
-      asset.src = image;
-      void asset.decode().catch(() => undefined).then(() => {
-        if (!cancelled) setReady((loaded) => [...loaded, index]);
-      });
-    });
-
-    return () => { cancelled = true; };
-  }, [nearViewport]);
+    // Keep the initial request small. Other projects are fetched only when the
+    // visitor previews or selects them.
+    [current, nextPreview, prevPreview].forEach(preloadImage);
+  }, [current, nearViewport, nextPreview, prevPreview, ready]);
 
   useEffect(() => {
     // Finish the visible wipe before starting the latest selection so the stage always has a base image.
@@ -88,6 +92,7 @@ export default function SelectedWork() {
 
   function select(index: number, direction?: Direction) {
     window.clearTimeout(hoverTimer.current);
+    preloadImage(index);
     setRequested((previous) => ({
       index,
       direction: direction ?? (index < previous.index ? -1 : 1),
@@ -96,7 +101,11 @@ export default function SelectedWork() {
 
   function advance(direction: Direction) {
     window.clearTimeout(hoverTimer.current);
-    setRequested((previous) => ({ index: wrapIndex(previous.index + direction), direction }));
+    setRequested((previous) => {
+      const index = wrapIndex(previous.index + direction);
+      preloadImage(index);
+      return { index, direction };
+    });
   }
 
   function moveCursor(event: PointerEvent<HTMLAnchorElement>) {

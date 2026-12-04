@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, Compass, Layers3, Menu, MessageCircle, MessagesSqu
 import { useEffect, useState, type PointerEvent } from "react";
 import { entranceLift, entranceMotion, entranceOnView, entranceTransition } from "@/lib/entrance-motion";
 import StudioHero from "./studio-hero";
+import StudioStats from "./studio-stats";
 import MaterialsGallery from "./materials-gallery";
 import StudioSpecialties from "./studio-specialties";
 import SelectedWork from "./selected-work";
@@ -118,6 +119,7 @@ export default function ArtxsiteHome() {
 
         <main id="home">
           <StudioHero />
+          <StudioStats />
 
           <section
             id="about"

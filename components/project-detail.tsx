@@ -39,7 +39,7 @@ export default function ProjectDetail({ project, number = 1 }: { project?: Proje
           <motion.section {...group} className="mx-auto grid w-[min(100%-2rem,1180px)] gap-8 py-16 md:grid-cols-[1.15fr_.85fr] md:items-end md:py-28">
             <div>
               <motion.p {...item(0)} className="eyebrow mb-5 text-muted">Portfolio detail / 01</motion.p>
-              <motion.h1 {...item(1)} className="display-title text-[clamp(4rem,9vw,9rem)] leading-[.78]">Hotel Taj<br /><em className="font-normal text-accent">The Trees.</em></motion.h1>
+              <motion.h1 {...item(1)} className="detail-hero-title display-title text-[clamp(4rem,9vw,9rem)] leading-[.78]">Hotel Taj<br /><em className="font-normal text-accent">The Trees.</em></motion.h1>
               <motion.p {...item(2)} className="mt-8 max-w-md text-lg leading-7 text-muted">Space styling for a hospitality environment where the arrival, lobby, rooms and garden carry one connected story.</motion.p>
             </div>
             <motion.p {...item(3)} className="max-w-sm text-sm leading-6 text-muted">ARTXSITE’s approach brings together tactile materials, considered sightlines and a calm visual rhythm that lets the space speak.</motion.p>
@@ -64,7 +64,7 @@ export default function ProjectDetail({ project, number = 1 }: { project?: Proje
           <motion.section {...group} className="mx-auto grid w-[min(100%-2rem,1180px)] gap-8 py-24 md:grid-cols-[.8fr_1.2fr] md:py-36">
             <motion.p {...item(0)} className="eyebrow text-muted">The approach</motion.p>
             <div>
-              <motion.h2 {...item(1)} className="display-title text-[clamp(3.7rem,7vw,7rem)] leading-[.8]">A space can be<br /><span className="text-accent">a signature.</span></motion.h2>
+              <motion.h2 {...item(1)} className="detail-approach-title display-title text-[clamp(3.7rem,7vw,7rem)] leading-[.8]">A space can be<br /><span className="text-accent">a signature.</span></motion.h2>
               <motion.p {...item(2)} className="mt-8 max-w-xl text-lg leading-7 text-muted">We translate the property’s story into art direction, materials and moments that feel inevitable in the space — from the first arrival to the last detail.</motion.p>
             </div>
           </motion.section>
