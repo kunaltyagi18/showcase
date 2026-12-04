@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, MotionConfig, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowUpRight, Check, Compass, Layers3, Menu, MessageCircle, MessagesSquare, X } from "lucide-react";
 import { useEffect, useState, type PointerEvent } from "react";
+import { entranceLift, entranceMotion, entranceOnView, entranceTransition } from "@/lib/entrance-motion";
 import StudioHero from "./studio-hero";
 import MaterialsGallery from "./materials-gallery";
 import StudioSpecialties from "./studio-specialties";
@@ -24,19 +25,18 @@ const whyPhotos = [
   { id: "1600210492486-724fe5c67fb0", alt: "Contemporary lounge with natural materials", className: "col-span-7" },
 ];
 
-const aboutEase = [.22, .61, .36, 1] as const;
 const aboutItem: Variants = {
   hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: .5, ease: aboutEase } },
+  visible: { opacity: 1, y: 0 },
 };
 const aboutHeadline: Variants = {
   hidden: { y: "105%" },
-  visible: { y: "0%", transition: { duration: .65, ease: aboutEase } },
+  visible: { y: "0%" },
 };
+const reasonIntro = { hidden: { opacity: 0, y: 24 }, visible: entranceLift.visible };
 
 function StudioPhoto({ id, alt, index }: { id: string; alt: string; index: number }) {
   const reduced = useReducedMotion();
-  const delay = index * .11;
 
   function moveHighlight(event: PointerEvent<HTMLDivElement>) {
     if (reduced || event.pointerType !== "mouse") return;
@@ -62,7 +62,8 @@ function StudioPhoto({ id, alt, index }: { id: string; alt: string; index: numbe
           hidden: { clipPath: index % 2 === 0 ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)", scale: 1.06 },
           visible: { clipPath: "inset(0% 0% 0% 0%)", scale: 1 },
         }}
-        transition={{ duration: reduced ? 0 : .82, delay: reduced ? 0 : delay, ease: aboutEase }}
+        transition={entranceTransition(reduced, index)}
+        data-entrance-reveal
       >
         <img
           src={`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1100&q=87`}
@@ -77,45 +78,11 @@ function StudioPhoto({ id, alt, index }: { id: string; alt: string; index: numbe
           aria-hidden="true"
           className="studio-photo__sweep"
           variants={{ hidden: { x: "-125%" }, visible: { x: "280%" } }}
-          transition={{ duration: .95, delay: delay + .12, ease: aboutEase }}
+          transition={entranceTransition(false, index + 1)}
         />
       )}
       <span aria-hidden="true" className="studio-photo__highlight" />
       <span aria-hidden="true" className="studio-photo__hover-sweep" />
-    </motion.div>
-  );
-}
-
-function Reveal({
-  children,
-  className = "",
-  delay = 0,
-  uncover = false,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
-  uncover?: boolean;
-}) {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      className={className}
-      initial={reduceMotion ? false : {
-        opacity: 0,
-        y: 24,
-        clipPath: uncover ? "inset(0 0 16% 0)" : undefined,
-      }}
-      whileInView={{
-        opacity: 1,
-        y: 0,
-        clipPath: uncover ? "inset(0 0 0% 0)" : undefined,
-      }}
-      viewport={{ once: true, amount: .1 }}
-      transition={{ duration: reduceMotion ? 0 : .8, delay: reduceMotion ? 0 : delay, ease: [.22, .61, .36, 1] }}
-    >
-      {children}
     </motion.div>
   );
 }
@@ -163,41 +130,37 @@ export default function ArtxsiteHome() {
               initial={reduceMotion ? false : "hidden"}
               whileInView="visible"
               viewport={{ once: true, amount: .25 }}
-              variants={{ visible: { transition: { staggerChildren: reduceMotion ? 0 : .1 } } }}
             >
-              <motion.p variants={aboutItem} className="studio-intro-label mb-5">About us</motion.p>
+              <motion.p variants={aboutItem} transition={entranceTransition(reduceMotion)} data-entrance-reveal className="studio-intro-label mb-5">About us</motion.p>
               <h2 id="about-title" className="studio-intro-title">
                 <span className="block overflow-hidden pb-[.09em]">
-                  <motion.span variants={aboutHeadline} className="block">We find the story</motion.span>
+                  <motion.span variants={aboutHeadline} transition={entranceTransition(reduceMotion, 1)} data-entrance-reveal className="block">We find the story</motion.span>
                 </span>{" "}
                 <span className="block overflow-hidden pb-[.09em]">
-                  <motion.span variants={aboutHeadline} className="block text-accent">in every space.</motion.span>
+                  <motion.span variants={aboutHeadline} transition={entranceTransition(reduceMotion, 2)} data-entrance-reveal className="block text-accent">in every space.</motion.span>
                 </span>
               </h2>
-              <motion.p variants={aboutItem} className="mt-6 max-w-xl text-base leading-relaxed text-muted lg:text-lg">
+              <motion.p variants={aboutItem} transition={entranceTransition(reduceMotion, 3)} data-entrance-reveal className="mt-6 max-w-xl text-base leading-relaxed text-muted lg:text-lg">
                 Every hotel, office and campus has a story. We find it, give it a theme, and carry it through every lobby, room, wall and garden, in the material that suits it best.
               </motion.p>
-              <motion.div variants={aboutItem} className="mt-7 grid gap-5 border-t hairline pt-5 sm:grid-cols-[1.15fr_.85fr] sm:items-start">
+              <motion.div variants={aboutItem} transition={entranceTransition(reduceMotion, 4)} data-entrance-reveal className="mt-7 grid gap-5 border-t hairline pt-5 sm:grid-cols-[1.15fr_.85fr] sm:items-start">
                 <div>
                   <ul className="grid gap-3">
                     <li className="flex items-center gap-2 text-sm"><Check size={16} className="shrink-0 text-accent" aria-hidden="true" /> Art direction and curation</li>
                     <li className="flex items-center gap-2 text-sm"><Check size={16} className="shrink-0 text-accent" aria-hidden="true" /> Fabrication and installation</li>
                   </ul>
-                  <a href="#why-choose-us" className="mt-6 inline-flex items-center gap-3 studio-button px-5 py-3 text-sm font-semibold">
+                  <motion.a href="#why-choose-us" variants={aboutItem} transition={entranceTransition(reduceMotion, 5)} data-entrance-reveal className="mt-6 inline-flex items-center gap-3 studio-button px-5 py-3 text-sm font-semibold">
                     Read more <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>
+                  </motion.a>
                 </div>
                 <div className="text-sm sm:border-l sm:hairline sm:pl-5">
                   <p className="text-muted">Have a project in mind?</p>
-                  <a href="#contact" className="outline-link mt-2 inline-flex items-center gap-2 font-semibold text-accent">Talk to the studio <ArrowUpRight size={14} aria-hidden="true" /></a>
+                  <motion.a href="#contact" variants={aboutItem} transition={entranceTransition(reduceMotion, 6)} data-entrance-reveal className="outline-link mt-2 inline-flex items-center gap-2 font-semibold text-accent">Talk to the studio <ArrowUpRight size={14} aria-hidden="true" /></motion.a>
                 </div>
               </motion.div>
             </motion.div>
             <motion.div
-              initial={reduceMotion ? false : { opacity: 0, x: -16 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: .2 }}
-              transition={{ duration: reduceMotion ? 0 : .8, delay: reduceMotion ? 0 : .12, ease: aboutEase }}
+              {...entranceOnView(reduceMotion, 1, { opacity: 0, x: -16 }, { opacity: 1, x: 0 }, .2)}
               className="studio-about-photos relative pb-[24%] pr-[17%] md:col-start-1 md:row-start-1"
             >
               <div className="aspect-[5/4]">
@@ -207,9 +170,9 @@ export default function ArtxsiteHome() {
                 <StudioPhoto id="1618221195710-dd6b41faaea6" alt="A closer view of interior materials and styling" index={2} />
               </div>
               <p className="studio-about-note hidden md:block">Art and space</p>
-              <a href="#process" className="absolute bottom-[20%] left-[21%] z-10 grid size-24 place-content-center gap-1 studio-button rounded-full border-2 text-center text-xs font-semibold shadow-soft md:size-28">
+              <motion.a href="#process" {...entranceOnView(reduceMotion, 3)} className="absolute bottom-[20%] left-[21%] z-10 grid size-24 place-content-center gap-1 studio-button rounded-full border-2 text-center text-xs font-semibold shadow-soft md:size-28">
                 Our process <ArrowUpRight size={15} className="mx-auto" aria-hidden="true" />
-              </a>
+              </motion.a>
             </motion.div>
             </div>
           </section>
@@ -220,16 +183,16 @@ export default function ArtxsiteHome() {
             <span id="process" aria-hidden="true" className="pointer-events-none absolute left-0 top-0 scroll-mt-[4.8rem]" />
             <div className="studio-intro-wrap grid items-center gap-10 md:grid-cols-[.85fr_1.15fr] lg:gap-[6%]">
               <div>
-                <Reveal>
-                  <p className="studio-intro-label mb-5">Why choose us</p>
-                  <h2 id="why-choose-title" className="studio-intro-title">
+                <motion.div initial={reduceMotion ? false : "hidden"} whileInView="visible" viewport={entranceMotion.viewport}>
+                  <motion.p className="studio-intro-label mb-5" variants={reasonIntro} transition={entranceTransition(reduceMotion)} data-entrance-reveal>Why choose us</motion.p>
+                  <motion.h2 id="why-choose-title" className="studio-intro-title" variants={reasonIntro} transition={entranceTransition(reduceMotion, 1)} data-entrance-reveal>
                     From first concept<br />to <span className="text-accent">final placement.</span>
-                  </h2>
-                  <p className="mt-5 max-w-lg text-base leading-relaxed text-muted lg:text-lg">A look at how we bring a project together, from understanding the site to putting the work in place.</p>
-                </Reveal>
+                  </motion.h2>
+                  <motion.p className="mt-5 max-w-lg text-base leading-relaxed text-muted lg:text-lg" variants={reasonIntro} transition={entranceTransition(reduceMotion, 2)} data-entrance-reveal>A look at how we bring a project together, from understanding the site to putting the work in place.</motion.p>
+                </motion.div>
                 <div className="mt-8 border-t hairline">
                   {studioReasons.map(({ icon: Icon, title, description }, index) => (
-                    <Reveal key={title} delay={index * .09} className="group flex gap-4 border-b hairline py-5">
+                    <motion.div key={title} {...entranceOnView(reduceMotion, index + 1, reasonIntro.hidden, reasonIntro.visible, .1)} className="group flex gap-4 border-b hairline py-5">
                       <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent/15 text-accent transition-colors group-hover:bg-accent/30 group-hover:text-foreground lg:size-14">
                         <Icon size={21} strokeWidth={1.5} aria-hidden="true" />
                       </span>
@@ -237,7 +200,7 @@ export default function ArtxsiteHome() {
                         <h3 className="text-lg font-semibold">{title}</h3>
                         <p className="mt-1 text-sm leading-6 text-muted">{description}</p>
                       </div>
-                    </Reveal>
+                    </motion.div>
                   ))}
                 </div>
               </div>
@@ -262,7 +225,38 @@ export default function ArtxsiteHome() {
           <StudioEnquiry />
         </main>
 
-        <footer className="border-t hairline bg-canvas px-4 py-12"><div className="mx-auto grid w-[min(100%,1180px)] gap-10 border-b hairline pb-12 md:grid-cols-[1.5fr_1fr_1fr_1.2fr]"><div><div className="font-display text-4xl uppercase tracking-[-.07em]">ARTXSITE<span className="text-accent" aria-hidden="true">.</span></div><p className="mt-5 max-w-xs text-sm leading-5 text-muted">Art consultancy and space beautification for hospitality and corporate spaces, indoors and outdoors.</p></div><div><p className="eyebrow mb-4 text-muted">Explore</p>{["Work", "Services", "Process", "About", "Clients"].map((item) => <button key={item} onClick={() => goTo(item.toLowerCase())} className="block py-1 text-sm hover:text-accent">{item}</button>)}</div><div><p className="eyebrow mb-4 text-muted">Follow</p><a href="https://www.instagram.com/" className="block py-1 text-sm hover:text-accent">Instagram</a><a href="https://www.linkedin.com/" className="block py-1 text-sm hover:text-accent">LinkedIn</a><a href="https://www.youtube.com/" className="block py-1 text-sm hover:text-accent">YouTube</a></div><div><p className="eyebrow mb-4 text-muted">Contact</p><a href="tel:+919990949999" className="block py-1 text-sm hover:text-accent">+91 99909 49999</a><p className="mt-2 text-sm leading-5 text-muted">B 88, Sector 88, Noida 201305,<br />Uttar Pradesh, India</p></div></div><div className="mx-auto flex w-[min(100%,1180px)] flex-col justify-between gap-4 pt-6 text-xs text-muted md:flex-row"><span>© 2026 ARTXSITE — a Design O Vista inspired demo.</span><span>Everything aesthetic, one partner.</span></div></footer>
+        <footer className="border-t hairline bg-canvas px-4 py-12">
+          <motion.div
+            className="mx-auto grid w-[min(100%,1180px)] gap-10 border-b hairline pb-12 md:grid-cols-[1.5fr_1fr_1fr_1.2fr]"
+            initial={reduceMotion ? false : "hidden"}
+            whileInView="visible"
+            viewport={entranceMotion.viewport}
+          >
+            <motion.div variants={entranceLift} transition={entranceTransition(reduceMotion)} data-entrance-reveal>
+              <div className="font-display text-4xl uppercase tracking-[-.07em]">ARTXSITE<span className="text-accent" aria-hidden="true">.</span></div>
+              <p className="mt-5 max-w-xs text-sm leading-5 text-muted">Art consultancy and space beautification for hospitality and corporate spaces, indoors and outdoors.</p>
+            </motion.div>
+            <motion.div variants={entranceLift} transition={entranceTransition(reduceMotion, 1)} data-entrance-reveal>
+              <p className="eyebrow mb-4 text-muted">Explore</p>
+              {["Work", "Services", "Process", "About", "Clients"].map((item) => <button key={item} onClick={() => goTo(item.toLowerCase())} className="block py-1 text-sm hover:text-accent">{item}</button>)}
+            </motion.div>
+            <motion.div variants={entranceLift} transition={entranceTransition(reduceMotion, 2)} data-entrance-reveal>
+              <p className="eyebrow mb-4 text-muted">Follow</p>
+              <a href="https://www.instagram.com/" className="block py-1 text-sm hover:text-accent">Instagram</a>
+              <a href="https://www.linkedin.com/" className="block py-1 text-sm hover:text-accent">LinkedIn</a>
+              <a href="https://www.youtube.com/" className="block py-1 text-sm hover:text-accent">YouTube</a>
+            </motion.div>
+            <motion.div variants={entranceLift} transition={entranceTransition(reduceMotion, 3)} data-entrance-reveal>
+              <p className="eyebrow mb-4 text-muted">Contact</p>
+              <a href="tel:+919990949999" className="block py-1 text-sm hover:text-accent">+91 99909 49999</a>
+              <p className="mt-2 text-sm leading-5 text-muted">B 88, Sector 88, Noida 201305,<br />Uttar Pradesh, India</p>
+            </motion.div>
+          </motion.div>
+          <motion.div className="mx-auto flex w-[min(100%,1180px)] flex-col justify-between gap-4 pt-6 text-xs text-muted md:flex-row" {...entranceOnView(reduceMotion, 1)}>
+            <span>© 2026 ARTXSITE — a Design O Vista inspired demo.</span>
+            <span>Everything aesthetic, one partner.</span>
+          </motion.div>
+        </footer>
         <a href="https://wa.me/919990949999" aria-label="Chat with ARTXSITE on WhatsApp" className="fixed bottom-5 right-5 z-40 studio-button rounded-full p-4 shadow-soft motion-safe:hover:scale-105"><MessageCircle size={19} /></a>
       </div>
     </MotionConfig>

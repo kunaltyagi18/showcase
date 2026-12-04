@@ -3,7 +3,8 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import EditorialSectionHeader, { editorialMotion, editorialReveal } from "./editorial-section-header";
+import { entranceOnView } from "@/lib/entrance-motion";
+import EditorialSectionHeader from "./editorial-section-header";
 
 const materials = [
   { id: "stone", title: ["Natural Stone"], description: ["Timeless textures, sculptural", "forms and organic elegance."] },
@@ -20,7 +21,6 @@ export default function MaterialsGallery() {
   const reduced = Boolean(useReducedMotion());
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [details, setDetails] = useState<Material | null>(null);
-  const { ease, viewport, cardDuration, cardStagger } = editorialMotion;
 
   useEffect(() => {
     if (details && dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
@@ -43,12 +43,7 @@ export default function MaterialsGallery() {
             <motion.li
               key={material.id}
               className="studio-editorial__tile materials-card"
-              initial={reduced ? false : "hidden"}
-              whileInView="visible"
-              viewport={viewport}
-              variants={editorialReveal}
-              transition={{ duration: reduced ? 0 : cardDuration, delay: reduced ? 0 : (index % 3) * cardStagger, ease }}
-              data-editorial-reveal
+              {...entranceOnView(reduced, index % 3)}
             >
               <div className="materials-artwork" data-material={material.id} aria-hidden="true" />
               <div className="materials-caption">

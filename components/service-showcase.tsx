@@ -3,6 +3,7 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Armchair, ArrowRight, ArrowUpRight, Box, Building2, Images, Layers3, Leaf, Sprout, Sun, UserRound } from "lucide-react";
 import { useRef, useState } from "react";
+import { entranceLift, entranceMotion, entranceOnView, entranceTransition } from "@/lib/entrance-motion";
 
 const services = [
   { title: "Art consultancy", description: "Art strategy and theme for a hotel, office or campus", icon: UserRound, photo: "1600607687939-ce8a6c25118c" },
@@ -16,9 +17,6 @@ const services = [
   { title: "Art curation and sourcing", description: "Curated collections of paintings, prints and photography", icon: Images, photo: "1618221195710-dd6b41faaea6" },
 ] as const;
 
-const ease = [.22, .61, .36, 1] as const;
-const viewport = { once: true, amount: .18 } as const;
-
 function ServiceCard({ service, index, reduced }: { service: (typeof services)[number]; index: number; reduced: boolean }) {
   const { title, description, icon: Icon, photo } = service;
   const cardRef = useRef<HTMLLIElement>(null);
@@ -30,11 +28,7 @@ function ServiceCard({ service, index, reduced }: { service: (typeof services)[n
     <motion.li
       ref={cardRef}
       className="service-showcase__item"
-      initial={reduced ? false : { opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={viewport}
-      transition={{ duration: reduced ? 0 : .78, delay: reduced ? 0 : (index % 2) * .14, ease }}
-      data-service-reveal
+      {...entranceOnView(reduced, 1 + index % 2, { opacity: 0, y: 16 }, entranceLift.visible, .18)}
     >
       <a href="#contact" className="service-showcase__card">
         <motion.div className="service-showcase__media" style={reduced ? undefined : { y: parallax }}>
@@ -69,19 +63,17 @@ export default function ServiceShowcase() {
       <div className="service-showcase__inner">
         <aside className="service-showcase__intro" aria-labelledby="services-title">
           <motion.div
-            initial={reduced ? false : { opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={viewport}
-            transition={{ duration: reduced ? 0 : .8, ease }}
-            data-service-reveal
+            initial={reduced ? false : "hidden"}
+            whileInView="visible"
+            viewport={entranceMotion.viewport}
           >
-            <p className="service-showcase__eyebrow">Services</p>
-            <h2 id="services-title" className="display-title">
+            <motion.p className="service-showcase__eyebrow" variants={entranceLift} transition={entranceTransition(reduced)} data-entrance-reveal>Services</motion.p>
+            <motion.h2 id="services-title" className="display-title" variants={entranceLift} transition={entranceTransition(reduced, 1)} data-entrance-reveal>
               <span>Design</span>{" "}<span>that</span>{" "}<em>resonates.</em>
-            </h2>
-            <p className="service-showcase__summary">One team for art consultancy, curation, fabrication and installation.</p>
-            <a className="service-showcase__explore" href="#contact">Explore Services <ArrowUpRight size={19} aria-hidden="true" /></a>
-            <p className="service-showcase__note">Commission a single artwork, a site-specific installation, or a collection for an entire property.</p>
+            </motion.h2>
+            <motion.p className="service-showcase__summary" variants={entranceLift} transition={entranceTransition(reduced, 2)} data-entrance-reveal>One team for art consultancy, curation, fabrication and installation.</motion.p>
+            <motion.a className="service-showcase__explore" href="#contact" variants={entranceLift} transition={entranceTransition(reduced, 3)} data-entrance-reveal>Explore Services <ArrowUpRight size={19} aria-hidden="true" /></motion.a>
+            <motion.p className="service-showcase__note" variants={entranceLift} transition={entranceTransition(reduced, 4)} data-entrance-reveal>Commission a single artwork, a site-specific installation, or a collection for an entire property.</motion.p>
           </motion.div>
         </aside>
         <ul className="service-showcase__grid" aria-label="Our services">

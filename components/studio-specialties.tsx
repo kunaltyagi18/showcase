@@ -3,6 +3,7 @@
 import { motion, useInView, useReducedMotion, useScroll, useTransform, type Variants } from "framer-motion";
 import { ArrowRight, Armchair, Compass, Frame, LampFloor, PanelsTopLeft, Trees } from "lucide-react";
 import { useRef, useState } from "react";
+import { entranceMotion, entranceOnView, entranceTransition } from "@/lib/entrance-motion";
 
 const specialties = [
   {
@@ -23,8 +24,6 @@ const specialties = [
   },
 ];
 
-
-const ease = [.22, .61, .36, 1] as const;
 const enterViewport = { once: true, amount: .18 } as const;
 const lift: Variants = {
   hidden: { opacity: 0, y: 12 },
@@ -56,20 +55,20 @@ export default function StudioSpecialties() {
           viewport={enterViewport}
         >
           <div>
-            <motion.p variants={lift} transition={{ duration: reduced ? 0 : .42, ease }} data-specialties-reveal className="studio-intro-label mb-4">
+            <motion.p variants={lift} transition={entranceTransition(reduced)} data-entrance-reveal className="studio-intro-label mb-4">
               Specialists in hospitality and corporate spaces
             </motion.p>
             <h2 id="specialists-title" className="studio-specialties__title font-display">
               <span className="block overflow-hidden pb-[.13em]">
-                <motion.span variants={line} transition={{ duration: reduced ? 0 : .62, delay: reduced ? 0 : .08, ease }} data-specialties-reveal className="block">A single story,</motion.span>
+                <motion.span variants={line} transition={entranceTransition(reduced, 1)} data-entrance-reveal className="block">A single story,</motion.span>
               </span>{" "}
               <span className="-mt-[.15em] block overflow-hidden pb-[.18em]">
-                <motion.em variants={line} transition={{ duration: reduced ? 0 : .62, delay: reduced ? 0 : .24, ease }} data-specialties-reveal className="studio-specialties__accent block">carried through.</motion.em>
+                <motion.em variants={line} transition={entranceTransition(reduced, 2)} data-entrance-reveal className="studio-specialties__accent block">carried through.</motion.em>
               </span>
               <span className="studio-specialties__flourish" aria-hidden="true" />
             </h2>
           </div>
-          <motion.p variants={lift} transition={{ duration: reduced ? 0 : .5, delay: reduced ? 0 : .32, ease }} data-specialties-reveal className="studio-specialties__intro max-w-lg text-base leading-relaxed lg:mb-7 lg:text-lg xl:text-xl">
+          <motion.p variants={lift} transition={entranceTransition(reduced, 3)} data-entrance-reveal className="studio-specialties__intro max-w-lg text-base leading-relaxed lg:mb-7 lg:text-lg xl:text-xl">
             We bring art, materials and objects together to give hotels and workplaces a distinct sense of place.
           </motion.p>
         </motion.div>
@@ -78,15 +77,11 @@ export default function StudioSpecialties() {
           <motion.div
             ref={art}
             className="studio-specialties__visual mx-auto w-full max-w-[34rem] sm:col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-1"
-            initial={reduced ? false : { opacity: 0, y: 18, scale: .96 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={enterViewport}
-            transition={{ duration: reduced ? 0 : .86, delay: reduced ? 0 : .42, ease }}
-            data-specialties-reveal
+            {...entranceOnView(reduced, 2, { opacity: 0, y: 18, scale: .96 }, { opacity: 1, y: 0, scale: 1 }, .18)}
           >
             <span className="studio-specialties__halo" aria-hidden="true" />
             <span className="studio-specialties__podium" aria-hidden="true" />
-            <motion.div className="studio-specialties__art" style={reduced ? undefined : { y: artY }} data-specialties-reveal>
+            <motion.div className="studio-specialties__art" style={reduced ? undefined : { y: artY }} data-entrance-reveal>
               <div className="studio-specialties__float h-full w-full" data-floating={artInView}>
                 <img
                   src="/hospitality-vignette.webp"
@@ -108,9 +103,12 @@ export default function StudioSpecialties() {
               initial={reduced ? false : "hidden"}
               whileInView="visible"
               viewport={enterViewport}
-              variants={{ visible: { transition: { delayChildren: reduced ? 0 : .62 + side * .09, staggerChildren: reduced ? 0 : .13 } } }}
+              variants={{ visible: { transition: {
+                delayChildren: reduced ? 0 : (side + 2) * entranceMotion.stagger,
+                staggerChildren: reduced ? 0 : entranceMotion.stagger,
+              } } }}
             >
-              <motion.h3 variants={lift} transition={{ duration: reduced ? 0 : .38, ease }} data-specialties-reveal className="studio-specialties__category mb-4 text-base font-semibold uppercase tracking-[.19em] xl:text-lg">
+              <motion.h3 variants={lift} transition={entranceTransition(reduced)} data-entrance-reveal className="studio-specialties__category mb-4 text-base font-semibold uppercase tracking-[.19em] xl:text-lg">
                 {title}
               </motion.h3>
               <ul className="grid gap-3 xl:gap-4">
@@ -121,8 +119,8 @@ export default function StudioSpecialties() {
                       hidden: { opacity: 0, x: side === 0 ? -18 : 18 },
                       visible: { opacity: 1, x: 0 },
                     }}
-                    transition={{ duration: reduced ? 0 : .62, ease }}
-                    data-specialties-reveal
+                    transition={entranceTransition(reduced)}
+                    data-entrance-reveal
                   >
                     <button
                       type="button"

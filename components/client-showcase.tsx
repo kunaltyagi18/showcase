@@ -4,7 +4,8 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { clientLogos, type ClientLogo } from "@/lib/client-logos";
-import EditorialSectionHeader, { editorialMotion, editorialReveal } from "./editorial-section-header";
+import { entranceLift, entranceMotion, entranceTransition } from "@/lib/entrance-motion";
+import EditorialSectionHeader from "./editorial-section-header";
 
 const rows = [clientLogos.slice(0, 6), clientLogos.slice(6)];
 
@@ -22,7 +23,6 @@ export default function ClientShowcase() {
   const marquees = useRef<HTMLDivElement>(null);
   const inView = useInView(marquees, { amount: .15 });
   const reduced = Boolean(useReducedMotion());
-  const { ease, viewport, cardDuration, cardStagger, rowStagger } = editorialMotion;
 
   return (
     <section id="clients" className="studio-editorial client-showcase" aria-labelledby="client-showcase-title">
@@ -33,9 +33,9 @@ export default function ClientShowcase() {
           title="Good company"
           accent="keeps good company."
           action={
-            <div className="client-showcase__actions">
+            <motion.div className="client-showcase__actions" variants={entranceLift} transition={entranceTransition(reduced, 4)} data-entrance-reveal>
               <a href="#contact" className="client-showcase__link outline-link">All Clients <ArrowUpRight size={18} aria-hidden="true" /></a>
-            </div>
+            </motion.div>
           }
         >
           We’re proud to collaborate with industry leaders across hospitality, corporate, real estate and more.
@@ -48,7 +48,7 @@ export default function ClientShowcase() {
               className="client-showcase__marquee"
               initial={reduced ? false : "hidden"}
               whileInView="visible"
-              viewport={viewport}
+              viewport={entranceMotion.viewport}
             >
               <div className="client-showcase__track" data-reverse={rowIndex === 1}>
                 {[false, true].map((duplicate) => (
@@ -62,9 +62,9 @@ export default function ClientShowcase() {
                       <motion.li
                         key={client.name}
                         className="studio-editorial__tile client-showcase__card"
-                        variants={editorialReveal}
-                        transition={{ duration: reduced ? 0 : cardDuration, delay: reduced ? 0 : cardStagger * index + rowStagger * rowIndex, ease }}
-                        data-editorial-reveal
+                        variants={entranceLift}
+                        transition={entranceTransition(reduced, index + rowIndex)}
+                        data-entrance-reveal
                       >
                         <Logo client={client} />
                       </motion.li>

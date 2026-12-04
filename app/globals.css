@@ -165,7 +165,6 @@ a:focus-visible, button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .studio-editorial [data-editorial-reveal] { opacity: 1 !important; transform: none !important; }
   .studio-editorial__tile { transition: none; }
 }
 
@@ -608,7 +607,6 @@ a:focus-visible, button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .studio-enquiry [data-enquiry-reveal] { opacity: 1 !important; transform: none !important; }
   .studio-enquiry__submit:is(:hover, :focus-visible) .studio-enquiry__send-arrow { transform: none; }
 }
 
@@ -1031,7 +1029,6 @@ a:focus-visible, button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .selected-work [data-work-reveal] { opacity: 1 !important; transform: none !important; }
   .selected-work__peek, .selected-work__row, .selected-work__row::before, .selected-work__row svg { transition: none; }
   .selected-work__peek--prev:hover { transform: rotate(-2.1deg); }
   .selected-work__peek--next:hover { transform: rotate(2.1deg); }
@@ -1431,13 +1428,6 @@ a:focus-visible, button:focus-visible {
   .studio-specialties__item:hover { transform: translateY(-2px); }
   .studio-specialties__item:hover .studio-specialties__icon { transform: translateY(-2px) rotate(-5deg); }
   .studio-specialties__item:hover .studio-specialties__arrow { transform: translateX(2px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .studio-specialties [data-specialties-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
 }
 
 @keyframes studio-art-float {
@@ -1989,7 +1979,6 @@ main section[id] { scroll-margin-top: 4.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .service-showcase [data-service-reveal] { opacity: 1 !important; transform: none !important; }
   .service-showcase__card:is(:hover, :focus-visible) .service-showcase__card-arrow,
   .service-showcase__card:is(:hover, :focus-visible) .service-showcase__card-arrow svg { transform: none; }
 }
@@ -2032,6 +2021,14 @@ main section[id] { scroll-margin-top: 4.8rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .studio-hero__slide[data-zoom="true"] img { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-entrance-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

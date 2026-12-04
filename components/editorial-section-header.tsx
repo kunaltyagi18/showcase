@@ -2,27 +2,11 @@
 
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
-
-export const editorialMotion = {
-  ease: [.22, .61, .36, 1],
-  viewport: { once: true, amount: .16 },
-  headingDuration: .76,
-  headingStagger: .12,
-  summaryDuration: .67,
-  summaryDelay: .18,
-  cardDuration: .68,
-  cardStagger: .055,
-  rowStagger: .1,
-} as const;
+import { entranceLift, entranceMotion, entranceTransition } from "@/lib/entrance-motion";
 
 const headingReveal: Variants = {
   hidden: { y: "106%" },
   visible: { y: 0 },
-};
-
-export const editorialReveal: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0 },
 };
 
 type EditorialSectionHeaderProps = {
@@ -36,22 +20,21 @@ type EditorialSectionHeaderProps = {
 
 export default function EditorialSectionHeader({ id, eyebrow, title, accent, children, action }: EditorialSectionHeaderProps) {
   const reduced = Boolean(useReducedMotion());
-  const { ease, viewport, headingDuration, headingStagger, summaryDuration, summaryDelay } = editorialMotion;
 
   return (
     <motion.header
       className="studio-editorial__header"
       initial={reduced ? false : "hidden"}
       whileInView="visible"
-      viewport={viewport}
+      viewport={entranceMotion.viewport}
     >
-      <p className="studio-editorial__eyebrow">{eyebrow}</p>
+      <motion.p className="studio-editorial__eyebrow" variants={entranceLift} transition={entranceTransition(reduced)} data-entrance-reveal>{eyebrow}</motion.p>
       <h2 id={id} className="studio-editorial__title display-title">
         <span className="studio-editorial__line">
           <motion.span
             variants={headingReveal}
-            transition={{ duration: reduced ? 0 : headingDuration, ease }}
-            data-editorial-reveal
+            transition={entranceTransition(reduced, 1)}
+            data-entrance-reveal
           >
             {title}
           </motion.span>
@@ -59,8 +42,8 @@ export default function EditorialSectionHeader({ id, eyebrow, title, accent, chi
         <span className="studio-editorial__line">
           <motion.em
             variants={headingReveal}
-            transition={{ duration: reduced ? 0 : headingDuration, delay: reduced ? 0 : headingStagger, ease }}
-            data-editorial-reveal
+            transition={entranceTransition(reduced, 2)}
+            data-entrance-reveal
           >
             {accent}
           </motion.em>
@@ -69,9 +52,9 @@ export default function EditorialSectionHeader({ id, eyebrow, title, accent, chi
       <div className="studio-editorial__support">
         <motion.p
           className="studio-editorial__summary"
-          variants={editorialReveal}
-          transition={{ duration: reduced ? 0 : summaryDuration, delay: reduced ? 0 : summaryDelay, ease }}
-          data-editorial-reveal
+          variants={entranceLift}
+          transition={entranceTransition(reduced, 3)}
+          data-entrance-reveal
         >
           {children}
         </motion.p>

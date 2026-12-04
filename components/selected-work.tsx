@@ -4,6 +4,7 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { projects, type Project } from "@/lib/projects";
+import { entranceOnView, entranceTransition } from "@/lib/entrance-motion";
 
 type Direction = 1 | -1;
 type Selection = { index: number; direction: Direction };
@@ -12,6 +13,7 @@ const ease = [.22, .61, .36, 1] as const;
 const reveal = { opacity: 1, y: 0 };
 const hidden = { opacity: 0, y: 16 };
 const viewport = { once: true, amount: .18 } as const;
+const headerReveal = { hidden, visible: reveal };
 const formatNumber = (number: number) => String(number).padStart(2, "0");
 const wrapIndex = (index: number) => (index + projects.length) % projects.length;
 
@@ -114,21 +116,19 @@ export default function SelectedWork() {
       <div className="selected-work__inner">
         <motion.header
           className="selected-work__header"
-          initial={reduced ? false : hidden}
-          whileInView={reveal}
+          initial={reduced ? false : "hidden"}
+          whileInView="visible"
           viewport={viewport}
-          transition={{ duration: motionDuration, ease }}
-          data-work-reveal
         >
           <div>
-            <p className="selected-work__eyebrow">Selected work</p>
-            <h2 id="selected-work-title" className="display-title">
+            <motion.p className="selected-work__eyebrow" variants={headerReveal} transition={entranceTransition(reduced)} data-entrance-reveal>Selected work</motion.p>
+            <motion.h2 id="selected-work-title" className="display-title" variants={headerReveal} transition={entranceTransition(reduced, 1)} data-entrance-reveal>
               Impressions<br /><em>that endure.</em>
-            </h2>
+            </motion.h2>
           </div>
           <div className="selected-work__intro">
-            <p>A curated collection of our most impactful projects, where art meets architecture and design leaves a lasting mark.</p>
-            <a href="#contact" className="outline-link">All 28 projects <ArrowUpRight size={17} aria-hidden="true" /></a>
+            <motion.p variants={headerReveal} transition={entranceTransition(reduced, 2)} data-entrance-reveal>A curated collection of our most impactful projects, where art meets architecture and design leaves a lasting mark.</motion.p>
+            <motion.a href="#contact" className="outline-link" variants={headerReveal} transition={entranceTransition(reduced, 3)} data-entrance-reveal>All 28 projects <ArrowUpRight size={17} aria-hidden="true" /></motion.a>
           </div>
         </motion.header>
 
@@ -136,11 +136,7 @@ export default function SelectedWork() {
           <div className="selected-work__visual">
             <motion.div
               className="selected-work__stage"
-              initial={reduced ? false : hidden}
-              whileInView={reveal}
-              viewport={viewport}
-              transition={{ duration: motionDuration, ease }}
-              data-work-reveal
+              {...entranceOnView(reduced, 1, hidden, reveal, .18)}
             >
               <button type="button" className="selected-work__peek selected-work__peek--prev" aria-label={`Feature ${projects[prevPreview].title}`} onClick={() => select(prevPreview, -1)}>
                 <img src={projects[prevPreview].image} alt="" loading="lazy" decoding="async" draggable={false} />
@@ -185,24 +181,20 @@ export default function SelectedWork() {
                 <span className="selected-work__cursor" aria-hidden="true">View Project</span>
               </motion.a>
             </motion.div>
-            <p className="selected-work__note">Interior · Architecture · Art installation</p>
+            <motion.p className="selected-work__note" {...entranceOnView(reduced, 1, hidden, reveal, .18)}>Interior · Architecture · Art installation</motion.p>
           </div>
 
           <div className="selected-work__navigation" onPointerLeave={() => window.clearTimeout(hoverTimer.current)}>
-            <div className="selected-work__counter">
+            <motion.div className="selected-work__counter" {...entranceOnView(reduced, 1, hidden, reveal, .18)}>
               <span aria-live="polite">Project {formatNumber(active + 1)} / {formatNumber(projects.length)}</span>
               <span className="selected-work__counter-rule" aria-hidden="true" />
               <span>Selected 2026</span>
-            </div>
+            </motion.div>
             <ul aria-label="Select a featured project">
               {projects.map((project, index) => (
                 <motion.li
                   key={project.slug}
-                  initial={reduced ? false : hidden}
-                  whileInView={reveal}
-                  viewport={viewport}
-                  transition={{ duration: motionDuration, delay: reduced ? 0 : index * .07, ease }}
-                  data-work-reveal
+                  {...entranceOnView(reduced, index + 2, hidden, reveal, .18)}
                 >
                   <button
                     type="button"
@@ -224,10 +216,10 @@ export default function SelectedWork() {
                 </motion.li>
               ))}
             </ul>
-            <div className="selected-work__arrows">
+            <motion.div className="selected-work__arrows" {...entranceOnView(reduced, 2, hidden, reveal, .18)}>
               <button type="button" aria-label="Previous project" aria-controls="featured-project" onClick={() => advance(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
               <button type="button" aria-label="Next project" aria-controls="featured-project" onClick={() => advance(1)}><ArrowRight size={20} aria-hidden="true" /></button>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>
