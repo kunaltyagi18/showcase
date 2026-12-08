@@ -43,6 +43,55 @@ export default function StudioSpecialties() {
   const { scrollYProgress } = useScroll({ target: stage, offset: ["start end", "end start"] });
   const artY = useTransform(scrollYProgress, [0, 1], [7, -9]);
 
+  const [hospitality, corporate] = specialties.map(({ title, offerings }, side) => (
+    <motion.article
+      key={title}
+      className={side === 0 ? "lg:col-start-1 lg:row-start-1" : "lg:col-start-3 lg:row-start-1"}
+      initial={reduced ? false : "hidden"}
+      whileInView="visible"
+      viewport={enterViewport}
+      variants={{ visible: { transition: {
+        delayChildren: reduced ? 0 : (side + 2) * entranceMotion.stagger,
+        staggerChildren: reduced ? 0 : entranceMotion.stagger,
+      } } }}
+    >
+      <motion.h3 variants={lift} transition={entranceTransition(reduced)} data-entrance-reveal className="studio-specialties__category mb-4 text-base font-semibold uppercase tracking-[.19em] xl:text-lg">
+        {title}
+      </motion.h3>
+      <ul className="grid gap-3 xl:gap-4">
+        {offerings.map(({ icon: Icon, name, detail }, row) => (
+          <motion.li
+            key={name}
+            variants={{
+              hidden: { opacity: 0, x: side === 0 ? -18 : 18 },
+              visible: { opacity: 1, x: 0 },
+            }}
+            transition={entranceTransition(reduced)}
+            data-entrance-reveal
+          >
+            <button
+              type="button"
+              aria-pressed={selection.group === side && selection.row === row}
+              onClick={() => setSelection({ group: side, row })}
+              className="studio-specialties__item flex w-full items-center gap-3 px-3 py-3 text-left xl:gap-5 xl:px-5 xl:py-4"
+            >
+              <span className="studio-specialties__icon grid size-11 shrink-0 place-items-center rounded-xl xl:size-[3.7rem]">
+                <Icon size={25} strokeWidth={1.45} aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-semibold xl:text-lg">{name}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-[#d5ccc5]">{detail}</span>
+              </span>
+              <span className="studio-specialties__arrow grid size-8 shrink-0 place-items-center rounded-full xl:size-9">
+                <ArrowRight size={19} aria-hidden="true" />
+              </span>
+            </button>
+          </motion.li>
+        ))}
+      </ul>
+    </motion.article>
+  ));
+
   return (
     <section aria-labelledby="specialists-title" className="studio-specialties py-12 text-foreground md:py-14">
       <span className="studio-specialties__foliage studio-specialties__foliage--top" aria-hidden="true" />
@@ -74,9 +123,10 @@ export default function StudioSpecialties() {
         </motion.div>
 
         <div ref={stage} className="studio-specialties__stage mt-6 grid items-center gap-5 sm:grid-cols-2 lg:mt-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.14fr)_minmax(0,1fr)] lg:gap-4 xl:gap-7">
+          {hospitality}
           <motion.div
             ref={art}
-            className="studio-specialties__visual mx-auto w-full max-w-[34rem] sm:col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-1"
+            className="studio-specialties__visual mx-auto w-full max-w-[34rem] sm:col-span-2 sm:col-start-1 sm:row-start-1 lg:col-span-1 lg:col-start-2"
             {...entranceOnView(reduced, 2, { opacity: 0, y: 18, scale: .96 }, { opacity: 1, y: 0, scale: 1 }, .18)}
           >
             <span className="studio-specialties__halo" aria-hidden="true" />
@@ -96,54 +146,7 @@ export default function StudioSpecialties() {
             </motion.div>
           </motion.div>
 
-          {specialties.map(({ title, offerings }, side) => (
-            <motion.article
-              key={title}
-              className={side === 0 ? "lg:col-start-1 lg:row-start-1" : "lg:col-start-3 lg:row-start-1"}
-              initial={reduced ? false : "hidden"}
-              whileInView="visible"
-              viewport={enterViewport}
-              variants={{ visible: { transition: {
-                delayChildren: reduced ? 0 : (side + 2) * entranceMotion.stagger,
-                staggerChildren: reduced ? 0 : entranceMotion.stagger,
-              } } }}
-            >
-              <motion.h3 variants={lift} transition={entranceTransition(reduced)} data-entrance-reveal className="studio-specialties__category mb-4 text-base font-semibold uppercase tracking-[.19em] xl:text-lg">
-                {title}
-              </motion.h3>
-              <ul className="grid gap-3 xl:gap-4">
-                {offerings.map(({ icon: Icon, name, detail }, row) => (
-                  <motion.li
-                    key={name}
-                    variants={{
-                      hidden: { opacity: 0, x: side === 0 ? -18 : 18 },
-                      visible: { opacity: 1, x: 0 },
-                    }}
-                    transition={entranceTransition(reduced)}
-                    data-entrance-reveal
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={selection.group === side && selection.row === row}
-                      onClick={() => setSelection({ group: side, row })}
-                      className="studio-specialties__item flex w-full items-center gap-3 px-3 py-3 text-left xl:gap-5 xl:px-5 xl:py-4"
-                    >
-                      <span className="studio-specialties__icon grid size-11 shrink-0 place-items-center rounded-xl xl:size-[3.7rem]">
-                        <Icon size={25} strokeWidth={1.45} aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-base font-semibold xl:text-lg">{name}</span>
-                        <span className="mt-1 block text-sm leading-relaxed text-[#d5ccc5]">{detail}</span>
-                      </span>
-                      <span className="studio-specialties__arrow grid size-8 shrink-0 place-items-center rounded-full xl:size-9">
-                        <ArrowRight size={19} aria-hidden="true" />
-                      </span>
-                    </button>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.article>
-          ))}
+          {corporate}
         </div>
       </div>
     </section>

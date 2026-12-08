@@ -29,7 +29,6 @@ export default function StudioHeroMedia({ children }: { children: ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
-  const firstImageRef = useRef<HTMLImageElement>(null);
   const nextImageRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const filmRenderer = useRef<HeroFilmRenderer | null>(null);
@@ -38,19 +37,16 @@ export default function StudioHeroMedia({ children }: { children: ReactNode }) {
   const [pageVisible, setPageVisible] = useState(true);
   const [firstReady, setFirstReady] = useState(false);
   const [frames, setFrames] = useState<{ current: number; previous: number | null }>({ current: 0, previous: null });
-  const [showFilm, setShowFilm] = useState(false);
-  const [filmRequested, setFilmRequested] = useState(false);
+  const [showFilm, setShowFilm] = useState(true);
+  const [slidesRequested, setSlidesRequested] = useState(false);
   const [filmStatus, setFilmStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [contextRevision, setContextRevision] = useState(0);
-  const [posterReady, setPosterReady] = useState(false);
   const next = (frames.current + 1) % slides.length;
   const rotate = !showFilm && !reduced && pageVisible && inView && firstReady;
-  const usePoster = reduced || filmStatus === "unavailable";
+  const showFilmImage = showFilm || !firstReady;
   const scrollFilm = showFilm && !reduced && filmStatus === "ready";
 
   useEffect(() => {
-    if (firstImageRef.current?.complete) setFirstReady(true);
-
     function updateVisibility() {
       setPageVisible(document.visibilityState === "visible");
     }
@@ -98,7 +94,7 @@ export default function StudioHeroMedia({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!filmRequested || reduced || !canvas) return;
+    if (reduced || !canvas) return;
 
     const controller = new AbortController();
     setFilmStatus("loading");
@@ -139,7 +135,7 @@ export default function StudioHeroMedia({ children }: { children: ReactNode }) {
       canvas.removeEventListener("webglcontextrestored", handleContextRestored);
       release();
     };
-  }, [contextRevision, filmRequested, reduced]);
+  }, [contextRevision, reduced]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -177,8 +173,10 @@ export default function StudioHeroMedia({ children }: { children: ReactNode }) {
   }, [scrollFilm, pageVisible]);
 
   function toggleMedia() {
-    if (showFilm) restoreHeroScroll(sectionRef.current, frameRef.current);
-    else setFilmRequested(true);
+    if (showFilm) {
+      restoreHeroScroll(sectionRef.current, frameRef.current);
+      setSlidesRequested(true);
+    }
     setShowFilm(!showFilm);
   }
 
@@ -191,8 +189,8 @@ export default function StudioHeroMedia({ children }: { children: ReactNode }) {
       data-film-scroll={scrollFilm ? "true" : undefined}
     >
       <div ref={frameRef} className="studio-hero__frame">
-        <div ref={mediaRef} id="studio-hero-media" className="studio-hero__media" aria-hidden="true">
-          {slides.map((slide, index) => {
+        <div ref={mediaRef} id="studio-hero-media" className="studio-hero__media" aria-hidden="true" data-film-visible={showFilmImage}>
+          {slidesRequested && slides.map((slide, index) => {
             const state = index === frames.current ? "current" : index === frames.previous ? "previous" : "hidden";
             const preload = rotate && index === next;
             const firstImage = index === 0 && !firstReady;
@@ -202,7 +200,7 @@ export default function StudioHeroMedia({ children }: { children: ReactNode }) {
                 {(state !== "hidden" || preload) && (
                   <img
                     {...imageSources(slide)}
-                    ref={firstImage ? firstImageRef : preload ? nextImageRef : undefined}
+                    ref={preload ? nextImageRef : undefined}
                     alt=""
                     draggable={false}
                     decoding="async"
@@ -215,11 +213,9 @@ export default function StudioHeroMedia({ children }: { children: ReactNode }) {
             );
           })}
 
-          <div className="studio-hero__film" data-visible={showFilm && (usePoster ? posterReady : filmStatus === "ready")}>
-            {filmRequested && !reduced && (
-              <canvas ref={canvasRef} />
-            )}
-            {filmRequested && usePoster && (
+          <div className="studio-hero__film" data-visible={showFilmImage}>
+            <picture>
+              <source media="(max-width: 640px)" srcSet={filmImageSource("entrance", true)} />
               <img
                 src={filmImageSource("entrance")}
                 srcSet={`${filmImageSource("entrance", true)} 960w, ${filmImageSource("entrance")} 1672w`}
@@ -227,9 +223,10 @@ export default function StudioHeroMedia({ children }: { children: ReactNode }) {
                 alt=""
                 draggable={false}
                 decoding="async"
-                onLoad={() => setPosterReady(true)}
+                fetchPriority="high"
               />
-            )}
+            </picture>
+            <canvas ref={canvasRef} data-ready={filmStatus === "ready"} />
           </div>
         </div>
 
@@ -243,9 +240,9 @@ export default function StudioHeroMedia({ children }: { children: ReactNode }) {
           {showFilm ? "Slides" : "Film"}
         </button>
         <span className="studio-hero__film-status" role="status">
-          {showFilm && !reduced && filmStatus === "loading" && <span className="sr-only">Loading film</span>}
+          {showFilm && filmStatus === "loading" && <span className="sr-only motion-reduce:hidden">Loading film</span>}
           {scrollFilm && <span className="sr-only">Scroll down to move through the film, or up to reverse it.</span>}
-          {showFilm && !reduced && filmStatus === "unavailable" && <span>Film unavailable · Showing still image</span>}
+          {showFilm && filmStatus === "unavailable" && <span>Film unavailable · Showing still image</span>}
         </span>
         {children}
       </div>

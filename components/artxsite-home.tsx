@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, MotionConfig, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowUpRight, Check, Compass, Layers3, Menu, MessageCircle, MessagesSquare, X } from "lucide-react";
-import { useEffect, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { entranceLift, entranceMotion, entranceOnView, entranceTransition } from "@/lib/entrance-motion";
 import StudioHero from "./studio-hero";
 import StudioStats from "./studio-stats";
@@ -12,6 +12,8 @@ import SelectedWork from "./selected-work";
 import ClientShowcase from "./client-showcase";
 import StudioEnquiry from "./studio-enquiry";
 import ServiceShowcase from "./service-showcase";
+
+const navigationItems = ["work", "services", "process", "about", "clients", "contact"];
 
 const studioReasons = [
   { icon: Compass, title: "Art shaped by the site", description: "We develop an art direction around the architecture, the people using it, and the character of the place." },
@@ -91,6 +93,8 @@ function StudioPhoto({ id, alt, index }: { id: string; alt: string; index: numbe
 export default function ArtxsiteHome() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [heroBehindNav, setHeroBehindNav] = useState(true);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -103,18 +107,76 @@ export default function ArtxsiteHome() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    const closeOnOutsidePress = (event: globalThis.PointerEvent) => {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuToggleRef.current?.focus();
+    };
+
+    desktop.addEventListener("change", closeOnDesktop);
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    document.addEventListener("keydown", closeOnEscape);
+    closeOnDesktop();
+
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [menuOpen]);
+
   const goTo = (id: string) => { setMenuOpen(false); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); };
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="texture overflow-clip bg-canvas text-foreground">
-        <header className="studio-nav fixed inset-x-0 top-0 z-50" data-over-hero={heroBehindNav && !menuOpen}>
+        <header ref={headerRef} className="studio-nav fixed inset-x-0 top-0 z-50" data-over-hero={heroBehindNav && !menuOpen}>
           <div className="mx-auto flex h-[4.8rem] w-[min(100%-2rem,1180px)] items-center justify-between">
-            <a href="#home" className="font-display text-xl uppercase tracking-[-.05em]">ARTXSITE<span className="text-accent" aria-hidden="true">.</span></a>
-            <nav className="hidden items-center gap-7 md:flex">{["work", "services", "process", "about", "clients", "contact"].map((item) => <button key={item} onClick={() => goTo(item)} className="outline-link text-[.68rem] font-semibold uppercase tracking-[.12em]">{item}</button>)}<button onClick={() => goTo("contact")} className="studio-button rounded-full px-4 py-2 text-[.68rem] font-semibold uppercase tracking-[.12em]">Get a quote</button></nav>
-            <button aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="rounded-full border hairline p-2 md:hidden">{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
+            <a href="#home" onClick={() => setMenuOpen(false)} className="font-display text-xl uppercase tracking-[-.05em]">ARTXSITE<span className="text-accent" aria-hidden="true">.</span></a>
+            <nav className="hidden items-center gap-7 md:flex">{navigationItems.map((item) => <button key={item} onClick={() => goTo(item)} className="outline-link text-[.68rem] font-semibold uppercase tracking-[.12em]">{item}</button>)}<button onClick={() => goTo("contact")} className="studio-button rounded-full px-4 py-2 text-[.68rem] font-semibold uppercase tracking-[.12em]">Get a quote</button></nav>
+            <button
+              ref={menuToggleRef}
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls={menuOpen ? "studio-mobile-nav" : undefined}
+              onClick={() => setMenuOpen((open) => !open)}
+              className="grid size-11 place-items-center rounded-full border hairline md:hidden"
+            >
+              {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            </button>
           </div>
-          <AnimatePresence>{menuOpen && <motion.nav initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="border-t hairline bg-surface px-4 py-5 md:hidden">{["work", "services", "process", "about", "clients", "contact"].map((item) => <button key={item} onClick={() => goTo(item)} className="block w-full border-b hairline py-3 text-left text-sm uppercase tracking-[.14em]">{item}</button>)}</motion.nav>}</AnimatePresence>
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.nav
+                id="studio-mobile-nav"
+                aria-label="Mobile navigation"
+                initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }}
+                transition={{ duration: reduceMotion ? 0 : .2, ease: "easeOut" }}
+                className="studio-nav__dropdown md:hidden"
+              >
+                {navigationItems.map((item) => (
+                  <button key={item} type="button" onClick={() => goTo(item)} className="studio-nav__dropdown-link">
+                    {item}
+                  </button>
+                ))}
+              </motion.nav>
+            )}
+          </AnimatePresence>
         </header>
 
         <main id="home">
@@ -259,7 +321,9 @@ export default function ArtxsiteHome() {
             <span>Everything aesthetic, one partner.</span>
           </motion.div>
         </footer>
-        <a href="https://wa.me/919990949999" aria-label="Chat with ARTXSITE on WhatsApp" className="fixed bottom-5 right-5 z-40 studio-button rounded-full p-4 shadow-soft motion-safe:hover:scale-105"><MessageCircle size={19} /></a>
+        {!heroBehindNav && (
+          <a href="https://wa.me/919990949999" aria-label="Chat with ARTXSITE on WhatsApp" className="fixed bottom-5 right-5 z-40 studio-button rounded-full p-4 shadow-soft motion-safe:hover:scale-105"><MessageCircle size={19} /></a>
+        )}
       </div>
     </MotionConfig>
   );

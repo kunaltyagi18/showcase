@@ -10,17 +10,17 @@ export default function StudioHero() {
           <span className="studio-hero__line studio-hero__line--second"><em>spaces tell</em></span>{" "}
           <span className="studio-hero__line studio-hero__line--third"><span>stories.</span></span>
         </h1>
-        <div className="studio-hero__support">
-          <p className="studio-hero__intro eyebrow">Art consultancy for hospitality and corporate spaces</p>
-          <p>From art strategy and curation to fabrication and installation, we bring a single story to spaces indoors and out.</p>
-          <a className="studio-hero__cta" href="#contact">
-            Start a project <ArrowUpRight aria-hidden="true" size={17} />
-          </a>
-        </div>
       </div>
 
       <a className="studio-hero__work eyebrow" href="#work">
-        <ArrowDown aria-hidden="true" size={15} /> See our work
+        <span className="studio-hero__work-icon" aria-hidden="true">
+          <ArrowDown size={19} strokeWidth={1.35} />
+        </span>
+        <span className="studio-hero__work-label">See our work</span>
+      </a>
+
+      <a className="studio-hero__cta" href="#contact">
+        Start a project <ArrowUpRight aria-hidden="true" size={19} />
       </a>
     </StudioHeroMedia>
   );
